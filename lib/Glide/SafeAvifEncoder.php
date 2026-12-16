@@ -116,7 +116,6 @@ final class SafeAvifEncoder extends GlideEncoder
         ob_start();
         imageavif($gd, null, $this->getQuality(), self::AVIF_SPEED);
         $avif = (string) ob_get_clean();
-        imagedestroy($gd);
 
         if ($avif === '') {
             // GD also produced nothing — give up cleanly so the parent
