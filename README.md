@@ -182,7 +182,7 @@ Zusätzlich wird diese README direkt im REDAXO-Backend gerendert:
 - PHP 8.2+
 - **Imagick** empfohlen
 - Für AVIF-Output zusätzlich **libheif/libavif** in der Imagick-Build. Verliert Imagick dabei die Transparenz (z. B. ImageMagick 6.9) und fehlt GD `imageavif()`, liefert das Addon automatisch WebP und JPG
-- GD funktioniert auch, kann aber kein AVIF und liefert qualitativ schwächere Skalierungen
+- GD funktioniert auch, liefert aber qualitativ schwächere Skalierungen und AVIF nur, wenn `imageavif()` vorhanden ist
 - Optional: [`focuspoint`](https://github.com/yakamara/redaxo_focuspoint) Addon für visuelle Focal-Point-Pflege
 
 Für lokale Entwicklung:
