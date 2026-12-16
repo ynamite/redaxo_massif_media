@@ -5,6 +5,10 @@ Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Kein AVIF mehr auf Servern, die dabei die Transparenz verlieren.** ImageMagick 6.9 meldet AVIF-Unterstützung, schreibt aber keinen Alphakanal; freigestellte Bilder erschienen dadurch auf schwarzem Grund. Das Addon prüft das jetzt einmal mit einem kleinen Testbild und liefert auf solchen Servern WebP und JPG. Das Ergebnis liegt im Addon-Cache und wird nach dem Leeren des Caches oder einem Versionswechsel von PHP oder ImageMagick neu ermittelt. Server mit AVIF-Unterstützung in GD (`imageavif()`) sind nicht betroffen.
+
 ## [1.0.19] — 2026-11-18
 
 ### Added

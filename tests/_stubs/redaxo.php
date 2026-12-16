@@ -84,6 +84,11 @@ if (!class_exists('rex_path')) {
         {
             return self::base('redaxo/data/addons/' . $addon . '/' . $file);
         }
+
+        public static function addonCache(string $addon, string $file = ''): string
+        {
+            return self::base('redaxo/cache/addons/' . $addon . '/' . $file);
+        }
     }
 }
 

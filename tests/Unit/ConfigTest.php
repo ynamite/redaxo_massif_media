@@ -173,20 +173,68 @@ final class ConfigTest extends TestCase
         self::assertTrue(Config::canServerEncode('PNG'));
     }
 
-    public function testCanServerEncodeAvifMatchesImagickQueryFormats(): void
+    public function testCanServerEncodeAvifNeedsAnEncoderThatKeepsAlpha(): void
     {
-        // Verifies our detection AGREES with Imagick::queryFormats() rather
-        // than asserting AVIF is/isn't available — the test environment
-        // varies. Mirrors media_negotiator/lib/Helper.php:244-260's logic.
+        // ImageMagick 6.9 lists AVIF but writes it without the alpha channel, so
+        // transparent images end up on black. GD's imageavif() keeps alpha and
+        // is used instead where it exists (SafeAvifEncoder).
         if (!extension_loaded('imagick')) {
-            self::markTestSkipped('Imagick required to verify queryFormats consistency');
+            self::markTestSkipped('Imagick required');
         }
 
-        $im = new \Imagick();
-        $expected = in_array('AVIF', $im->queryFormats(), true);
-        $im->destroy();
+        $listed = in_array('AVIF', \Imagick::queryFormats(), true);
 
-        self::assertSame($expected, Config::canServerEncode('avif'));
+        self::assertSame($listed, self::canEncodeAvifWithStoredProbe('1'));
+        self::assertSame($listed && function_exists('imageavif'), self::canEncodeAvifWithStoredProbe('0'));
+    }
+
+    public function testAvifAlphaProbeReadsTheEncodedFileAndIsStored(): void
+    {
+        if (!extension_loaded('imagick') || !in_array('AVIF', \Imagick::queryFormats(), true)) {
+            self::markTestSkipped('Imagick with AVIF required');
+        }
+
+        $source = new \Imagick();
+        $source->newImage(64, 64, new \ImagickPixel('transparent'));
+        $source->setImageFormat('avif');
+        $decoded = new \Imagick();
+        $decoded->readImageBlob($source->getImageBlob());
+        $keepsAlpha = $decoded->getImagePixelColor(32, 32)->getColorValue(\Imagick::COLOR_ALPHA) < 0.5;
+
+        $base = self::useTempBase();
+        try {
+            $probe = new \ReflectionMethod(Config::class, 'imagickAvifKeepsAlpha');
+            self::assertSame($keepsAlpha, $probe->invoke(null));
+
+            $stored = glob($base . '/redaxo/cache/addons/massif_media/avif-alpha-*') ?: [];
+            self::assertCount(1, $stored);
+            self::assertSame($keepsAlpha ? '1' : '0', file_get_contents($stored[0]));
+        } finally {
+            \rex_dir::delete($base, true);
+        }
+    }
+
+    private static function canEncodeAvifWithStoredProbe(string $result): bool
+    {
+        $base = self::useTempBase();
+        $capability = new \ReflectionProperty(Config::class, 'serverFormatCapability');
+        try {
+            $path = (new \ReflectionMethod(Config::class, 'avifAlphaProbePath'))->invoke(null);
+            \rex_file::put($path, $result);
+            $capability->setValue(null, null);
+            return Config::canServerEncode('avif');
+        } finally {
+            $capability->setValue(null, null);
+            \rex_dir::delete($base, true);
+        }
+    }
+
+    private static function useTempBase(): string
+    {
+        $base = sys_get_temp_dir() . '/massif_media_config_' . uniqid('', true);
+        mkdir($base);
+        \rex_path::_setBase($base);
+        return $base;
     }
 
     public function testCanServerEncodeWebpMatchesImagickQueryFormats(): void

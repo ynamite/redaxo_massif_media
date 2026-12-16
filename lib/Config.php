@@ -6,7 +6,9 @@ namespace Ynamite\Media;
 
 use rex;
 use rex_config;
+use rex_file;
 use rex_logger;
+use rex_path;
 use rex_sql;
 
 final class Config
@@ -283,7 +285,13 @@ final class Config
      * `queryFormats()` over-reporting), and the 1×1 probe itself produces
      * false negatives on libheif builds that reject sub-minimum dimensions —
      * making Imagick-loaded servers with working AVIF unable to emit it.
-     * Drop the probe; trust the metadata APIs.
+     * That probe is gone; the metadata APIs decide, with one exception:
+     *
+     * AVIF encoded by Imagick must also keep transparency. ImageMagick 6.9
+     * lists AVIF but drops the alpha channel, so transparent images end up
+     * on black. {@see self::imagickAvifKeepsAlpha()} checks that once with a
+     * 64×64 image. Hosts with GD's `imageavif()` skip the check, because
+     * {@see \Ynamite\Media\Glide\SafeAvifEncoder} encodes through GD there.
      */
     public static function canServerEncode(string $format): bool
     {
@@ -301,7 +309,8 @@ final class Config
             if (extension_loaded('imagick')) {
                 $imagickFormats = self::imagickQueryFormatsCached();
                 self::$serverFormatCapability = [
-                    'avif' => in_array('AVIF', $imagickFormats, true),
+                    'avif' => in_array('AVIF', $imagickFormats, true)
+                        && (function_exists('imageavif') || self::imagickAvifKeepsAlpha()),
                     'webp' => in_array('WEBP', $imagickFormats, true),
                 ];
             } else {
@@ -336,6 +345,40 @@ final class Config
             $im->destroy();
         }
         return self::$imagickFormatsCache;
+    }
+
+    /**
+     * Whether Imagick writes an alpha channel into AVIF files. Encoding the
+     * test image takes 20–120 ms, so the result is stored in the addon cache
+     * until the cache is cleared or PHP / ImageMagick change version.
+     */
+    private static function imagickAvifKeepsAlpha(): bool
+    {
+        $path = self::avifAlphaProbePath();
+        $stored = rex_file::get($path);
+        if ($stored !== null) {
+            return $stored === '1';
+        }
+
+        try {
+            $im = new \Imagick();
+            $im->newImage(64, 64, new \ImagickPixel('transparent'));
+            $im->setImageFormat('avif');
+            // AVIF stores alpha as an auxiliary image, marked by this URN.
+            $keepsAlpha = str_contains($im->getImageBlob(), 'urn:mpeg:mpegB:cicp:systems:auxiliary:alpha');
+            $im->clear();
+        } catch (\ImagickException) {
+            $keepsAlpha = false;
+        }
+
+        rex_file::put($path, $keepsAlpha ? '1' : '0');
+        return $keepsAlpha;
+    }
+
+    private static function avifAlphaProbePath(): string
+    {
+        $version = \PHP_VERSION . ' ' . \Imagick::getVersion()['versionString'];
+        return rex_path::addonCache(self::ADDON, 'avif-alpha-' . md5($version));
     }
 
     /** @var array<string,bool>|null */
