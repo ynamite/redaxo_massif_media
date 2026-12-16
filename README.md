@@ -179,7 +179,7 @@ Zusätzlich wird diese README direkt im REDAXO-Backend gerendert:
 ## Anforderungen
 
 - REDAXO 5.18+
-- PHP 8.2+
+- PHP 8.2+ (Testsuite läuft auf 8.2 bis 8.5)
 - **Imagick** empfohlen
 - Für AVIF-Output zusätzlich **libheif/libavif** in der Imagick-Build. Verliert Imagick dabei die Transparenz (z. B. ImageMagick 6.9) und fehlt GD `imageavif()`, liefert das Addon automatisch WebP und JPG
 - GD funktioniert auch, liefert aber qualitativ schwächere Skalierungen und AVIF nur, wenn `imageavif()` vorhanden ist
