@@ -85,7 +85,6 @@ final class FilterPipelineTest extends TestCase
                 }
             }
         }
-        imagedestroy($im);
         self::assertGreaterThan(0, $sampleCount);
         $matchRate = $greyMatch / $sampleCount;
         self::assertGreaterThan(0.9, $matchRate, "Expected >90% of sampled pixels to be ~grey; got " . round($matchRate * 100) . '%');

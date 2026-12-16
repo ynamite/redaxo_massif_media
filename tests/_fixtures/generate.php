@@ -36,7 +36,6 @@ function makeImage(int $w, int $h, string $color, string $outPath, string $forma
         'png' => imagepng($img, $outPath),
         'gif' => imagegif($img, $outPath),
     };
-    imagedestroy($img);
 }
 
 makeImage(800, 600, '#3366aa', $fixturesDir . '/landscape-800x600.jpg', 'jpeg', $useImagick);

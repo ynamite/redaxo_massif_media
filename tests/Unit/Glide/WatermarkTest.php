@@ -66,7 +66,6 @@ final class WatermarkTest extends TestCase
         }
 
         $method = new ReflectionMethod($wm, 'getRelativeSize');
-        $method->setAccessible(true);
 
         self::assertSame($expected, $method->invoke($wm));
     }
@@ -243,7 +242,6 @@ final class WatermarkTest extends TestCase
     private function computeMarkSize(Watermark $wm, ImageInterface $image, Imagick $mark): array
     {
         $method = new ReflectionMethod($wm, 'computeMarkSize');
-        $method->setAccessible(true);
         return $method->invoke($wm, $image, $mark);
     }
 
@@ -253,7 +251,6 @@ final class WatermarkTest extends TestCase
     private function computePlacement(Watermark $wm, ImageInterface $image, Imagick $mark): array
     {
         $method = new ReflectionMethod($wm, 'computePlacement');
-        $method->setAccessible(true);
         return $method->invoke($wm, $image, $mark);
     }
 }

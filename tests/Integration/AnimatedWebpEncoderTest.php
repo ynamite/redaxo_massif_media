@@ -225,7 +225,8 @@ final class AnimatedWebpEncoderTest extends TestCase
         foreach ($canvas as $frame) {
             self::assertSame(640, $frame->getImageWidth());
             self::assertSame(91, $frame->getImageHeight());
-            self::assertSame(20, $frame->getImageDelay());
+            // Newer ImageMagick reads WebP delays in 1/1000 s instead of 1/100 s.
+            self::assertEqualsWithDelta(0.2, $frame->getImageDelay() / $frame->getImageTicksPerSecond(), 0.0001);
         }
         $canvas->clear();
         $check->clear();
