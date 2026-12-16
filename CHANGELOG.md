@@ -5,6 +5,8 @@ Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0
 
 ## [Unreleased]
 
+## [1.0.21] — 2026-12-16
+
 ### Fixed
 
 - **PHP 8.5:** Der AVIF-Encoder ruft `imagedestroy()` nicht mehr auf. Die Funktion ist seit PHP 8.0 wirkungslos und löst ab PHP 8.5 eine Deprecation-Meldung aus.
